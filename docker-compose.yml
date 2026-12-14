@@ -32,5 +32,15 @@ services:
     ports:
       - "8080:8080"
 
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+    container_name: payroll-web
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
 volumes:
   sqlserver_data:

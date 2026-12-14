@@ -10,4 +10,5 @@ public sealed record UpdateEmployeeCommand(
     string Department,
     DateOnly HireDate,
     decimal BaseMonthlySalary,
-    EmployeeStatus? Status = null);
+    EmployeeStatus? Status = null,
+    string? ClientTimeZoneId = null);

@@ -1,0 +1,178 @@
+@if (isOpen()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div
+      class="modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="employee-form-title"
+      (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2 id="employee-form-title" class="modal-title">
+          {{ isEditMode() ? 'Edit Employee' : 'Add Employee' }}
+        </h2>
+        <button
+          type="button"
+          class="close-btn"
+          aria-label="Close dialog"
+          [disabled]="isSaving()"
+          (click)="onClose()">
+          &times;
+        </button>
+      </header>
+
+      @if (errorMessage(); as err) {
+        <div class="alert-error" role="alert">{{ err }}</div>
+      }
+
+      <form class="employee-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-grid">
+          <div class="form-field full-width">
+            <label for="emp-fullName">Full Name <span class="req">*</span></label>
+            <input
+              id="emp-fullName"
+              type="text"
+              maxlength="100"
+              class="form-control"
+              [class.invalid]="isControlInvalid('fullName')"
+              formControlName="fullName"
+              placeholder="e.g. Jane Doe" />
+            @if (isControlInvalid('fullName')) {
+              <span class="field-error">
+                @if (form.controls.fullName.hasError('required')) {
+                  Full name is required.
+                } @else if (form.controls.fullName.hasError('maxlength')) {
+                  Full name cannot exceed 100 characters.
+                }
+              </span>
+            }
+          </div>
+
+          <div class="form-field full-width">
+            <label for="emp-email">Email Address <span class="req">*</span></label>
+            <input
+              id="emp-email"
+              type="email"
+              maxlength="254"
+              class="form-control"
+              [class.invalid]="isControlInvalid('email')"
+              formControlName="email"
+              placeholder="e.g. jane.doe@company.com" />
+            @if (isControlInvalid('email')) {
+              <span class="field-error">
+                @if (form.controls.email.hasError('required')) {
+                  Email is required.
+                } @else if (form.controls.email.hasError('email')) {
+                  Enter a valid email address.
+                } @else if (form.controls.email.hasError('maxlength')) {
+                  Email cannot exceed 254 characters.
+                }
+              </span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="emp-jobTitle">Job Title <span class="req">*</span></label>
+            <input
+              id="emp-jobTitle"
+              type="text"
+              maxlength="200"
+              class="form-control"
+              [class.invalid]="isControlInvalid('jobTitle')"
+              formControlName="jobTitle"
+              placeholder="e.g. Senior Software Engineer" />
+            @if (isControlInvalid('jobTitle')) {
+              <span class="field-error">
+                @if (form.controls.jobTitle.hasError('required')) {
+                  Job title is required.
+                } @else if (form.controls.jobTitle.hasError('maxlength')) {
+                  Job title cannot exceed 200 characters.
+                }
+              </span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="emp-department">Department <span class="req">*</span></label>
+            <input
+              id="emp-department"
+              type="text"
+              maxlength="200"
+              class="form-control"
+              [class.invalid]="isControlInvalid('department')"
+              formControlName="department"
+              placeholder="e.g. Engineering" />
+            @if (isControlInvalid('department')) {
+              <span class="field-error">
+                @if (form.controls.department.hasError('required')) {
+                  Department is required.
+                } @else if (form.controls.department.hasError('maxlength')) {
+                  Department cannot exceed 200 characters.
+                }
+              </span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="emp-hireDate">Hire Date <span class="req">*</span></label>
+            <input
+              id="emp-hireDate"
+              type="date"
+              class="form-control"
+              [max]="maxHireDate"
+              [class.invalid]="isControlInvalid('hireDate')"
+              formControlName="hireDate" />
+            @if (isControlInvalid('hireDate')) {
+              <span class="field-error">
+                @if (form.controls.hireDate.hasError('required')) {
+                  Hire date is required.
+                } @else if (form.controls.hireDate.hasError('futureDate')) {
+                  Hire date cannot be in the future.
+                }
+              </span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="emp-salary">Base Monthly Salary (USD) <span class="req">*</span></label>
+            <input
+              id="emp-salary"
+              type="number"
+              min="0.01"
+              step="0.01"
+              class="form-control"
+              [class.invalid]="isControlInvalid('baseMonthlySalary')"
+              formControlName="baseMonthlySalary" />
+            @if (isControlInvalid('baseMonthlySalary')) {
+              <span class="field-error">Base monthly salary must be greater than 0.</span>
+            }
+          </div>
+
+          <div class="form-field full-width">
+            <label for="emp-status">Status <span class="req">*</span></label>
+            <select id="emp-status" class="form-control" formControlName="status">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <footer class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="isSaving()"
+            (click)="onClose()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSaving()">
+            {{ isSaving() ? 'Saving...' : (isEditMode() ? 'Save Changes' : 'Create Employee') }}
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+}

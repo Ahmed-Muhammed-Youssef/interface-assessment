@@ -11,6 +11,8 @@ namespace Payroll.Api.Employees;
 
 public static class EmployeeEndpoints
 {
+    private const string ClientTimeZoneHeader = "X-Time-Zone";
+
     public static IEndpointRouteBuilder MapEmployeeEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/employees")
@@ -57,6 +59,8 @@ public static class EmployeeEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
+        var clientTimeZone = httpContext.Request.Headers[ClientTimeZoneHeader].FirstOrDefault();
+
         var command = new CreateEmployeeCommand(
             request.FullName,
             request.Email,
@@ -64,7 +68,8 @@ public static class EmployeeEndpoints
             request.Department,
             request.HireDate,
             request.BaseMonthlySalary,
-            request.Status);
+            request.Status,
+            clientTimeZone);
 
         var result = await handler.HandleAsync(command, cancellationToken);
 
@@ -111,6 +116,8 @@ public static class EmployeeEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
+        var clientTimeZone = httpContext.Request.Headers[ClientTimeZoneHeader].FirstOrDefault();
+
         var command = new UpdateEmployeeCommand(
             id,
             request.FullName,
@@ -119,7 +126,8 @@ public static class EmployeeEndpoints
             request.Department,
             request.HireDate,
             request.BaseMonthlySalary,
-            request.Status);
+            request.Status,
+            clientTimeZone);
 
         var result = await handler.HandleAsync(command, cancellationToken);
 

@@ -1,0 +1,52 @@
+<section class="filters-bar" aria-label="Employee filters">
+  <div class="filter-field filter-search">
+    <label for="employee-search">Search</label>
+    <input
+      id="employee-search"
+      type="search"
+      class="form-control"
+      placeholder="Search by name, email, title, or department..."
+      [value]="filters().search"
+      [disabled]="disabled()"
+      (change)="onSearchInput($event)"
+      (keydown.enter)="onSearchInput($event)" />
+  </div>
+
+  <div class="filter-field">
+    <label for="employee-department-filter">Department</label>
+    <input
+      id="employee-department-filter"
+      type="text"
+      class="form-control"
+      placeholder="All departments"
+      [value]="filters().department"
+      [disabled]="disabled()"
+      (change)="onDepartmentInput($event)"
+      (keydown.enter)="onDepartmentInput($event)" />
+  </div>
+
+  <div class="filter-field">
+    <label for="employee-status-filter">Status</label>
+    <select
+      id="employee-status-filter"
+      class="form-control"
+      [value]="filters().status"
+      [disabled]="disabled()"
+      (change)="onStatusChange($event)">
+      <option value="">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ status }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-actions">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="disabled() || !hasActiveFilters()"
+      (click)="onReset()">
+      Clear
+    </button>
+  </div>
+</section>

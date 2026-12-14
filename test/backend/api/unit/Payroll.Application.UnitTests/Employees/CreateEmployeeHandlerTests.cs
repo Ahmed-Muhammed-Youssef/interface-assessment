@@ -11,12 +11,15 @@ public class CreateEmployeeHandlerTests
 {
     private static readonly DateOnly PastHireDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-10));
 
-    private static CreateEmployeeHandler CreateHandler(InMemoryEmployeeStore store) =>
+    private static CreateEmployeeHandler CreateHandler(
+        InMemoryEmployeeStore store,
+        TimeProvider? timeProvider = null) =>
         new(
             new InMemoryEmployeeRepository(store),
             new InMemoryDepartmentRepository(store),
             new InMemoryJobTitleRepository(store),
-            new FakeUnitOfWork(store));
+            new FakeUnitOfWork(store),
+            timeProvider);
 
     [Fact]
     public async Task HandleAsync_WithNewDepartmentAndJobTitle_ReturnsSuccessAndCreatesNormalizedEntities()
@@ -112,6 +115,48 @@ public class CreateEmployeeHandlerTests
             "Finance",
             DateOnly.FromDateTime(DateTime.UtcNow.AddDays(2)),
             4000m));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenLocalTodayIsAheadOfUtcDate_SucceedsWithClientTimeZone()
+    {
+        var store = new InMemoryEmployeeStore();
+        var utcLateNight = new DateTimeOffset(2026, 12, 14, 23, 30, 0, TimeSpan.Zero);
+        var handler = CreateHandler(store, new FixedTimeProvider(utcLateNight));
+
+        var result = await handler.HandleAsync(new CreateEmployeeCommand(
+            "Cairo Midnight Hire",
+            "cairo.hire@company.com",
+            "Engineer",
+            "Engineering",
+            new DateOnly(2026, 12, 15),
+            5500m,
+            EmployeeStatus.Active,
+            "Africa/Cairo"));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(new DateOnly(2026, 12, 15), result.Value.HireDate);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithInvalidTimeZoneAndUtcFutureHireDate_FallsBackToUtcAndFailsValidation()
+    {
+        var store = new InMemoryEmployeeStore();
+        var utcLateNight = new DateTimeOffset(2026, 12, 14, 23, 30, 0, TimeSpan.Zero);
+        var handler = CreateHandler(store, new FixedTimeProvider(utcLateNight));
+
+        var result = await handler.HandleAsync(new CreateEmployeeCommand(
+            "Spoof Timezone User",
+            "spoof.tz@company.com",
+            "Engineer",
+            "Engineering",
+            new DateOnly(2026, 12, 15),
+            5500m,
+            EmployeeStatus.Active,
+            "Invalid/NotATimeZone"));
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error.Type);

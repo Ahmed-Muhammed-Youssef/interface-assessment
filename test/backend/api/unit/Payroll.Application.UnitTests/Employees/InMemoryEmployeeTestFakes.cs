@@ -15,6 +15,11 @@ internal sealed class InMemoryEmployeeStore
     public int SaveChangesCount { get; set; }
 }
 
+internal sealed class FixedTimeProvider(DateTimeOffset fixedUtcNow) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => fixedUtcNow;
+}
+
 internal sealed class FakeUnitOfWork(InMemoryEmployeeStore store) : IUnitOfWork
 {
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

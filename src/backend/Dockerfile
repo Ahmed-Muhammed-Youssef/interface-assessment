@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
+COPY ["Payroll.SharedKernel/Payroll.SharedKernel.csproj", "Payroll.SharedKernel/"]
 COPY ["Payroll.Domain/Payroll.Domain.csproj", "Payroll.Domain/"]
 COPY ["Payroll.Application/Payroll.Application.csproj", "Payroll.Application/"]
 COPY ["Payroll.Infrastructure/Payroll.Infrastructure.csproj", "Payroll.Infrastructure/"]

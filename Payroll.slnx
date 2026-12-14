@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/backend/">
     <Project Path="src/backend/Payroll.Api/Payroll.Api.csproj" />
@@ -10,8 +14,11 @@
   <Folder Name="/test/" />
   <Folder Name="/test/backend/" />
   <Folder Name="/test/backend/api/" />
-  <Folder Name="/test/backend/api/integration/" />
+  <Folder Name="/test/backend/api/integration/">
+    <Project Path="test/backend/api/integration/Payroll.Api.IntegrationTests/Payroll.Api.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/test/backend/api/unit/">
+    <Project Path="test/backend/api/unit/Payroll.Application.UnitTests/Payroll.Application.UnitTests.csproj" />
     <Project Path="test/backend/api/unit/Payroll.Domain.UnitTests/Payroll.Domain.UnitTests.csproj" />
     <Project Path="test/backend/api/unit/Payroll.SharedKernel.UnitTests/Payroll.SharedKernel.UnitTests.csproj" />
   </Folder>

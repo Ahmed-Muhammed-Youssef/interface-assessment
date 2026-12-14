@@ -294,4 +294,64 @@ public class EmployeeTests
         Assert.Equal(EmployeeStatus.Active, employee.Status);
         Assert.NotNull(employee.UpdatedAtUtc);
     }
+
+    [Fact]
+    public void SoftDelete_WhenNotDeleted_SetsIsDeletedAndDeletedTimestampWithoutChangingStatus()
+    {
+        var employee = Employee.Create(
+            "John Doe",
+            DefaultEmail,
+            DefaultJobTitleId,
+            DefaultDepartmentId,
+            ReferenceToday,
+            DefaultSalary,
+            EmployeeStatus.Active,
+            ReferenceToday);
+
+        employee.SoftDelete();
+
+        Assert.True(employee.IsDeleted);
+        Assert.NotNull(employee.DeletedAtUtc);
+        Assert.NotNull(employee.UpdatedAtUtc);
+        Assert.Equal(EmployeeStatus.Active, employee.Status);
+    }
+
+    [Fact]
+    public void ChangeStatus_ToInactiveThenActive_UpdatesStatusAndTimestamp()
+    {
+        var employee = Employee.Create(
+            "John Doe",
+            DefaultEmail,
+            DefaultJobTitleId,
+            DefaultDepartmentId,
+            ReferenceToday,
+            DefaultSalary,
+            EmployeeStatus.Active,
+            ReferenceToday);
+
+        employee.ChangeStatus(EmployeeStatus.Inactive);
+        Assert.Equal(EmployeeStatus.Inactive, employee.Status);
+        Assert.NotNull(employee.UpdatedAtUtc);
+
+        employee.ChangeStatus(EmployeeStatus.Active);
+        Assert.Equal(EmployeeStatus.Active, employee.Status);
+    }
+
+    [Fact]
+    public void ChangeStatus_WithInvalidStatus_ThrowsDomainException()
+    {
+        var employee = Employee.Create(
+            "John Doe",
+            DefaultEmail,
+            DefaultJobTitleId,
+            DefaultDepartmentId,
+            ReferenceToday,
+            DefaultSalary,
+            EmployeeStatus.Active,
+            ReferenceToday);
+
+        var exception = Assert.Throws<DomainException>(() => employee.ChangeStatus((EmployeeStatus)999));
+
+        Assert.Equal("Employee status is invalid.", exception.Message);
+    }
 }

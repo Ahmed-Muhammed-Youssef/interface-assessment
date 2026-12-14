@@ -1,0 +1,60 @@
+using Payroll.Domain;
+using Payroll.Domain.Employees;
+using Payroll.Domain.Employees.Entities;
+using Payroll.Domain.Employees.Repositories;
+using Payroll.Domain.Employees.ValueObjects;
+using Payroll.SharedKernel.Exceptions;
+using Payroll.SharedKernel.Results;
+
+namespace Payroll.Application.Employees.CreateEmployee;
+
+public sealed class CreateEmployeeHandler(
+    IEmployeeRepository employeeRepository,
+    IDepartmentRepository departmentRepository,
+    IJobTitleRepository jobTitleRepository,
+    IUnitOfWork unitOfWork)
+{
+    public async Task<Result<EmployeeResponse>> HandleAsync(
+        CreateEmployeeCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var email = Email.Create(command.Email);
+            var salary = Money.FromPositive(command.BaseMonthlySalary, "Base monthly salary");
+            var departmentCandidate = Department.Create(command.Department);
+            var jobTitleCandidate = JobTitle.Create(command.JobTitle);
+
+            if (await employeeRepository.ExistsByEmailAsync(email, cancellationToken: cancellationToken))
+            {
+                return EmployeeErrors.DuplicateEmail(email.Value);
+            }
+
+            var department = await departmentRepository.GetOrCreateAsync(
+                departmentCandidate,
+                cancellationToken);
+
+            var jobTitle = await jobTitleRepository.GetOrCreateAsync(
+                jobTitleCandidate,
+                cancellationToken);
+
+            var employee = Employee.Create(
+                command.FullName,
+                email,
+                jobTitle.Id,
+                department.Id,
+                command.HireDate,
+                salary,
+                command.Status);
+
+            await employeeRepository.AddAsync(employee, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return employee.ToResponse(jobTitle.Title, department.Name);
+        }
+        catch (DomainException ex)
+        {
+            return EmployeeErrors.Validation(ex.Message);
+        }
+    }
+}

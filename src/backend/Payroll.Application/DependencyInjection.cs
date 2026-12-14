@@ -1,4 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
+using Payroll.Application.Employees.CreateEmployee;
+using Payroll.Application.Employees.DeleteEmployee;
+using Payroll.Application.Employees.GetEmployeeById;
+using Payroll.Application.Employees.ListEmployees;
+using Payroll.Application.Employees.UpdateEmployee;
 
 namespace Payroll.Application;
 
@@ -6,7 +11,12 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Application services and use-case handlers will be registered here.
+        services.AddScoped<CreateEmployeeHandler>();
+        services.AddScoped<GetEmployeeByIdHandler>();
+        services.AddScoped<ListEmployeesHandler>();
+        services.AddScoped<UpdateEmployeeHandler>();
+        services.AddScoped<DeleteEmployeeHandler>();
+
         return services;
     }
 }

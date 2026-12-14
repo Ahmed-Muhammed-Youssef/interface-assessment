@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Payroll.Domain;
+using Payroll.Domain.Employees.Repositories;
+using Payroll.Infrastructure.Employees;
 using Payroll.Infrastructure.Persistence;
 
 namespace Payroll.Infrastructure;
@@ -24,6 +27,11 @@ public static class DependencyInjection
                         errorNumbersToAdd: null));
             }
         });
+
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<PayrollDbContext>());
+        services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<IJobTitleRepository, JobTitleRepository>();
 
         return services;
     }

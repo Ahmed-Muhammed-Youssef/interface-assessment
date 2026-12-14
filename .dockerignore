@@ -1,6 +1,13 @@
+.git/
 **/bin/
 **/obj/
 **/.vs/
 **/.vscode/
 **/*.user
+**/node_modules/
+**/dist/
+**/.angular/
+test/
+.env
+.env.*
 **/appsettings.Development.json

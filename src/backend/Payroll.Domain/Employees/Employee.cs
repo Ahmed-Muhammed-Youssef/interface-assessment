@@ -6,7 +6,7 @@ using Payroll.SharedKernel.Exceptions;
 
 namespace Payroll.Domain.Employees;
 
-public sealed class Employee : AggregateRoot
+public sealed class Employee : AggregateRoot, ISoftDeletable
 {
     public const int FullNameMaxLength = 100;
 
@@ -19,6 +19,8 @@ public sealed class Employee : AggregateRoot
     public DateOnly HireDate { get; private set; }
     public Money BaseMonthlySalary { get; private set; } = null!;
     public EmployeeStatus Status { get; private set; }
+    public bool IsDeleted { get; private set; }
+    public DateTime? DeletedAtUtc { get; private set; }
 
     private Employee()
     {
@@ -103,6 +105,31 @@ public sealed class Employee : AggregateRoot
         }
 
         Status = EmployeeStatus.Inactive;
+        MarkUpdated();
+    }
+
+    public void ChangeStatus(EmployeeStatus status)
+    {
+        switch (ValidateStatus(status))
+        {
+            case EmployeeStatus.Active:
+                Activate();
+                break;
+            case EmployeeStatus.Inactive:
+                Deactivate();
+                break;
+        }
+    }
+
+    public void SoftDelete()
+    {
+        if (IsDeleted)
+        {
+            return;
+        }
+
+        IsDeleted = true;
+        DeletedAtUtc = DateTime.UtcNow;
         MarkUpdated();
     }
 

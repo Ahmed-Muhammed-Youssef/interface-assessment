@@ -19,8 +19,8 @@ services:
 
   api:
     build:
-      context: ./src/backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: src/backend/Dockerfile
     container_name: payroll-api
     depends_on:
       sqlserver:

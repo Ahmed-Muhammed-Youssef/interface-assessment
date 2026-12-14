@@ -1,5 +1,8 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Payroll.Api;
+using Payroll.Api.Employees;
 using Payroll.Api.Endpoints;
 using Payroll.Application;
 using Payroll.Infrastructure;
@@ -7,6 +10,13 @@ using Payroll.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -15,6 +25,8 @@ builder.Services
     .AddDbContextCheck<PayrollDbContext>("sqlserver");
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
@@ -48,4 +60,8 @@ api.MapHealthChecks("/health/db", new HealthCheckOptions
     }
 });
 
+api.MapEmployeeEndpoints();
+
 app.Run();
+
+public partial class Program;

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/backend/Payroll.Api/Payroll.Api.csproj" />
+  <Project Path="src/backend/Payroll.Application/Payroll.Application.csproj" />
+  <Project Path="src/backend/Payroll.Domain/Payroll.Domain.csproj" />
+  <Project Path="src/backend/Payroll.Infrastructure/Payroll.Infrastructure.csproj" />
+</Solution>

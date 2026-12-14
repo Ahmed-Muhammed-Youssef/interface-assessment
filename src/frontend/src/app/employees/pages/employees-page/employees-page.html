@@ -1,0 +1,54 @@
+<section class="employees-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Employees</h1>
+      <p class="page-subtitle">Manage employee profiles, compensation, and status.</p>
+    </div>
+
+    <button type="button" class="btn btn-primary" (click)="openCreateDialog()">
+      + Add Employee
+    </button>
+  </header>
+
+  <app-employee-filters
+    [filters]="store.filters()"
+    [disabled]="store.isLoading()"
+    (filterChange)="onFilterChange($event)"
+    (resetFilters)="onResetFilters()" />
+
+  @if (store.listError(); as err) {
+    <div class="alert-error list-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="store.loadEmployees()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <app-employee-table
+    [employees]="store.employees()"
+    [page]="store.page()"
+    [totalPages]="store.totalPages()"
+    [totalCount]="store.totalCount()"
+    [isLoading]="store.isLoading()"
+    [hasPreviousPage]="store.hasPreviousPage()"
+    [hasNextPage]="store.hasNextPage()"
+    (editEmployee)="openEditDialog($event)"
+    (deleteEmployee)="openDeleteDialog($event)"
+    (pageChange)="onPageChange($event)" />
+
+  <app-employee-form-dialog
+    [isOpen]="isFormOpen()"
+    [employee]="editingEmployee()"
+    [isSaving]="store.isSaving()"
+    [errorMessage]="store.mutationError()"
+    (saveEmployee)="onSaveEmployee($event)"
+    (closeDialog)="closeFormDialog()" />
+
+  <app-confirm-delete-dialog
+    [employee]="deletingEmployee()"
+    [isSaving]="store.isSaving()"
+    [errorMessage]="store.mutationError()"
+    (confirmDelete)="onConfirmDelete($event)"
+    (cancelDelete)="closeDeleteDialog()" />
+</section>

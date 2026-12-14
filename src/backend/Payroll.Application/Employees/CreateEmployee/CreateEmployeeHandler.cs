@@ -12,7 +12,8 @@ public sealed class CreateEmployeeHandler(
     IEmployeeRepository employeeRepository,
     IDepartmentRepository departmentRepository,
     IJobTitleRepository jobTitleRepository,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    TimeProvider? timeProvider = null)
 {
     public async Task<Result<EmployeeResponse>> HandleAsync(
         CreateEmployeeCommand command,
@@ -24,6 +25,7 @@ public sealed class CreateEmployeeHandler(
             var salary = Money.FromPositive(command.BaseMonthlySalary, "Base monthly salary");
             var departmentCandidate = Department.Create(command.Department);
             var jobTitleCandidate = JobTitle.Create(command.JobTitle);
+            var currentDate = ClientDateResolver.ResolveToday(command.ClientTimeZoneId, timeProvider);
 
             if (await employeeRepository.ExistsByEmailAsync(email, cancellationToken: cancellationToken))
             {
@@ -45,7 +47,8 @@ public sealed class CreateEmployeeHandler(
                 department.Id,
                 command.HireDate,
                 salary,
-                command.Status);
+                command.Status,
+                currentDate);
 
             await employeeRepository.AddAsync(employee, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);

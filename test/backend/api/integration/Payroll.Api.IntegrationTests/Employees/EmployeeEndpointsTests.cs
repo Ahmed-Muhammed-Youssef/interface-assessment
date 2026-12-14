@@ -170,4 +170,30 @@ public class EmployeeEndpointsTests(PayrollApiWebApplicationFactory factory)
         var response = await client.PostAsJsonAsync("/api/employees", request, JsonOptions);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task CreateEmployee_WithXTimeZoneHeader_ResolvesTodayInClientTimeZone()
+    {
+        var client = factory.CreateClient();
+        const string furthestTimeZoneId = "Pacific/Kiritimati";
+        var tz = TimeZoneInfo.FindSystemTimeZoneById(furthestTimeZoneId);
+        var clientLocalToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz).DateTime);
+
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/api/employees")
+        {
+            Content = JsonContent.Create(
+                new CreateEmployeeRequest(
+                    "Timezone Test",
+                    "tz.test@company.com",
+                    "Engineer",
+                    "Engineering",
+                    clientLocalToday,
+                    5200m),
+                options: JsonOptions)
+        };
+        httpRequest.Headers.Add("X-Time-Zone", furthestTimeZoneId);
+
+        var response = await client.SendAsync(httpRequest);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
 }

@@ -9,4 +9,5 @@ public sealed record CreateEmployeeCommand(
     string Department,
     DateOnly HireDate,
     decimal BaseMonthlySalary,
-    EmployeeStatus Status = EmployeeStatus.Active);
+    EmployeeStatus Status = EmployeeStatus.Active,
+    string? ClientTimeZoneId = null);

@@ -1,0 +1,94 @@
+<div class="table-card">
+  @if (isLoading()) {
+    <div class="state-box" role="status" aria-live="polite">
+      <p>Loading employees...</p>
+    </div>
+  } @else if (employees().length === 0) {
+    <div class="state-box">
+      <p class="empty-title">No employees found</p>
+      <p class="empty-subtitle">Add your first employee or adjust the active search filters.</p>
+    </div>
+  } @else {
+    <div class="table-scroll">
+      <table class="employees-table">
+        <thead>
+          <tr>
+            <th scope="col">Employee</th>
+            <th scope="col">Job Title</th>
+            <th scope="col">Department</th>
+            <th scope="col">Hire Date</th>
+            <th scope="col" class="numeric-col">Base Monthly Salary</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (employee of employees(); track employee.id) {
+            <tr>
+              <td>
+                <div class="employee-identity">
+                  <span class="employee-name">{{ employee.fullName }}</span>
+                  <span class="employee-email">{{ employee.email }}</span>
+                </div>
+              </td>
+              <td>{{ employee.jobTitle }}</td>
+              <td>{{ employee.department }}</td>
+              <td>{{ employee.hireDate | date: 'mediumDate' }}</td>
+              <td class="numeric-col">{{ employee.baseMonthlySalary | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class.status-active]="employee.status === 'Active'"
+                  [class.status-inactive]="employee.status === 'Inactive'">
+                  {{ employee.status }}
+                </span>
+              </td>
+              <td class="actions-col">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="onEdit(employee)">
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost-danger btn-sm"
+                    (click)="onDelete(employee)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination-bar" aria-label="Pagination">
+      <span class="pagination-summary">
+        Total: <strong>{{ totalCount() }}</strong> employee{{ totalCount() === 1 ? '' : 's' }}
+      </span>
+
+      <div class="pagination-controls">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          [disabled]="!hasPreviousPage()"
+          (click)="onPreviousPage()">
+          Previous
+        </button>
+        <span class="page-indicator">
+          Page {{ page() }} of {{ totalPages() > 0 ? totalPages() : 1 }}
+        </span>
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          [disabled]="!hasNextPage()"
+          (click)="onNextPage()">
+          Next
+        </button>
+      </div>
+    </footer>
+  }
+</div>

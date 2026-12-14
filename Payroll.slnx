@@ -1,6 +1,18 @@
 <Solution>
-  <Project Path="src/backend/Payroll.Api/Payroll.Api.csproj" />
-  <Project Path="src/backend/Payroll.Application/Payroll.Application.csproj" />
-  <Project Path="src/backend/Payroll.Domain/Payroll.Domain.csproj" />
-  <Project Path="src/backend/Payroll.Infrastructure/Payroll.Infrastructure.csproj" />
+  <Folder Name="/src/" />
+  <Folder Name="/src/backend/">
+    <Project Path="src/backend/Payroll.Api/Payroll.Api.csproj" />
+    <Project Path="src/backend/Payroll.Application/Payroll.Application.csproj" />
+    <Project Path="src/backend/Payroll.Domain/Payroll.Domain.csproj" />
+    <Project Path="src/backend/Payroll.Infrastructure/Payroll.Infrastructure.csproj" />
+    <Project Path="src/backend/Payroll.SharedKernel/Payroll.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/test/" />
+  <Folder Name="/test/backend/" />
+  <Folder Name="/test/backend/api/" />
+  <Folder Name="/test/backend/api/integration/" />
+  <Folder Name="/test/backend/api/unit/">
+    <Project Path="test/backend/api/unit/Payroll.Domain.UnitTests/Payroll.Domain.UnitTests.csproj" />
+    <Project Path="test/backend/api/unit/Payroll.SharedKernel.UnitTests/Payroll.SharedKernel.UnitTests.csproj" />
+  </Folder>
 </Solution>

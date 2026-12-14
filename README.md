@@ -10,9 +10,15 @@
 - `docker-compose.yml`: Local Docker orchestration for SQL Server 2022 and the Payroll API
 
 ## Running with Docker
-1. Copy `.env.example` to `.env` and set a strong `MSSQL_SA_PASSWORD`.
-2. Start services:
+1. Start the SQL Server container only (for running the API locally via `dotnet run --project src/backend/Payroll.Api`):
+   ```bash
+   docker compose up -d sqlserver
+   ```
+2. Or start both SQL Server and the API container:
    ```bash
    docker compose up --build
    ```
-3. Swagger UI will be available at `http://localhost:8080/swagger` (when running in `Development`).
+3. Endpoints in `Development`:
+   - Swagger UI: `/swagger`
+   - API health: `/api/health`
+   - Database health check: `/api/health/db`

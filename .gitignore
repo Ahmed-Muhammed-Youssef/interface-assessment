@@ -1,0 +1,30 @@
+# .NET
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+*.trx
+*.coverage
+
+# Secrets / Local environment
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+tmp/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

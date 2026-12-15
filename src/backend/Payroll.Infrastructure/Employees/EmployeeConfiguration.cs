@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Payroll.Domain.Employees;
 using Payroll.Domain.Employees.ValueObjects;
+using Payroll.SharedKernel.ValueObjects;
 
 namespace Payroll.Infrastructure.Employees;
 
@@ -67,5 +68,21 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .WithMany()
             .HasForeignKey(e => e.JobTitleId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(e => e.Allowances)
+            .WithOne()
+            .HasForeignKey(a => a.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(e => e.Allowances)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany(e => e.Deductions)
+            .WithOne()
+            .HasForeignKey(d => d.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(e => e.Deductions)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

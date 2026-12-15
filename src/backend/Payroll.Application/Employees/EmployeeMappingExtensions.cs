@@ -18,6 +18,12 @@ internal static class EmployeeMappingExtensions
             employee.HireDate,
             employee.BaseMonthlySalary.Amount,
             employee.Status,
+            employee.Allowances
+                .Select(a => new PayComponentDto(a.Name, a.Amount.Amount))
+                .ToList(),
+            employee.Deductions
+                .Select(d => new PayComponentDto(d.Name, d.Amount.Amount))
+                .ToList(),
             employee.CreatedAtUtc,
             employee.UpdatedAtUtc);
     }

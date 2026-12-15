@@ -3,6 +3,7 @@ using Payroll.Domain.Employees;
 using Payroll.Domain.Employees.Entities;
 using Payroll.Domain.Employees.ValueObjects;
 using Payroll.SharedKernel.Results;
+using Payroll.SharedKernel.ValueObjects;
 
 namespace Payroll.Application.UnitTests.Employees;
 

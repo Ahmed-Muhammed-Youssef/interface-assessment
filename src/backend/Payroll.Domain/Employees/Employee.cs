@@ -3,12 +3,16 @@ using Payroll.Domain.Employees.Enums;
 using Payroll.Domain.Employees.ValueObjects;
 using Payroll.SharedKernel.Common;
 using Payroll.SharedKernel.Exceptions;
+using Payroll.SharedKernel.ValueObjects;
 
 namespace Payroll.Domain.Employees;
 
 public sealed class Employee : AggregateRoot, ISoftDeletable
 {
     public const int FullNameMaxLength = 100;
+
+    private readonly List<Allowance> _allowances = [];
+    private readonly List<Deduction> _deductions = [];
 
     public string FullName { get; private set; } = string.Empty;
     public Email Email { get; private set; } = null!;
@@ -21,6 +25,9 @@ public sealed class Employee : AggregateRoot, ISoftDeletable
     public EmployeeStatus Status { get; private set; }
     public bool IsDeleted { get; private set; }
     public DateTime? DeletedAtUtc { get; private set; }
+
+    public IReadOnlyCollection<Allowance> Allowances => _allowances.AsReadOnly();
+    public IReadOnlyCollection<Deduction> Deductions => _deductions.AsReadOnly();
 
     private Employee()
     {
@@ -52,9 +59,11 @@ public sealed class Employee : AggregateRoot, ISoftDeletable
         DateOnly hireDate,
         Money baseMonthlySalary,
         EmployeeStatus status = EmployeeStatus.Active,
-        DateOnly? currentDate = null)
+        DateOnly? currentDate = null,
+        IEnumerable<(string Name, Money Amount)>? allowances = null,
+        IEnumerable<(string Name, Money Amount)>? deductions = null)
     {
-        return new Employee(
+        var employee = new Employee(
             ValidateFullName(fullName),
             ValidateEmail(email),
             ValidateRequiredId(jobTitleId, "Job title"),
@@ -62,6 +71,18 @@ public sealed class Employee : AggregateRoot, ISoftDeletable
             ValidateHireDate(hireDate, currentDate),
             ValidateSalary(baseMonthlySalary),
             ValidateStatus(status));
+
+        if (allowances is not null)
+        {
+            employee.ReplaceAllowancesInternal(allowances);
+        }
+
+        if (deductions is not null)
+        {
+            employee.ReplaceDeductionsInternal(deductions);
+        }
+
+        return employee;
     }
 
     public void UpdateDetails(
@@ -84,6 +105,62 @@ public sealed class Employee : AggregateRoot, ISoftDeletable
     {
         BaseMonthlySalary = ValidateSalary(baseMonthlySalary);
         MarkUpdated();
+    }
+
+    public void SetAllowances(IEnumerable<(string Name, Money Amount)> allowances)
+    {
+        ReplaceAllowancesInternal(allowances);
+        MarkUpdated();
+    }
+
+    public void SetDeductions(IEnumerable<(string Name, Money Amount)> deductions)
+    {
+        ReplaceDeductionsInternal(deductions);
+        MarkUpdated();
+    }
+
+    private void ReplaceAllowancesInternal(IEnumerable<(string Name, Money Amount)> allowances)
+    {
+        ArgumentNullException.ThrowIfNull(allowances);
+
+        var items = new List<Allowance>();
+        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (name, amount) in allowances)
+        {
+            var allowance = Allowance.Create(Id, name, amount);
+            if (!seenNames.Add(allowance.Name))
+            {
+                throw new DomainException($"Duplicate allowance '{allowance.Name}' is not allowed.");
+            }
+
+            items.Add(allowance);
+        }
+
+        _allowances.Clear();
+        _allowances.AddRange(items);
+    }
+
+    private void ReplaceDeductionsInternal(IEnumerable<(string Name, Money Amount)> deductions)
+    {
+        ArgumentNullException.ThrowIfNull(deductions);
+
+        var items = new List<Deduction>();
+        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (name, amount) in deductions)
+        {
+            var deduction = Deduction.Create(Id, name, amount);
+            if (!seenNames.Add(deduction.Name))
+            {
+                throw new DomainException($"Duplicate deduction '{deduction.Name}' is not allowed.");
+            }
+
+            items.Add(deduction);
+        }
+
+        _deductions.Clear();
+        _deductions.AddRange(items);
     }
 
     public void Activate()

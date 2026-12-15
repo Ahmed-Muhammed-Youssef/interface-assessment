@@ -1,0 +1,25 @@
+{
+  "PayrollRules": {
+    "TaxBrackets": [
+      {
+        "LowerBound": 0,
+        "UpperBound": 2000,
+        "Rate": 0.00
+      },
+      {
+        "LowerBound": 2000,
+        "UpperBound": 5000,
+        "Rate": 0.10
+      },
+      {
+        "LowerBound": 5000,
+        "UpperBound": null,
+        "Rate": 0.20
+      }
+    ],
+    "SocialInsurance": {
+      "Rate": 0.08,
+      "Cap": 400.00
+    }
+  }
+}

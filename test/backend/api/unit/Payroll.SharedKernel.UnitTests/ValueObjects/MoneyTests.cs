@@ -1,14 +1,14 @@
-using Payroll.Domain.Employees.ValueObjects;
 using Payroll.SharedKernel.Exceptions;
+using Payroll.SharedKernel.ValueObjects;
 
-namespace Payroll.Domain.UnitTests.Employees.ValueObjects;
+namespace Payroll.SharedKernel.UnitTests.ValueObjects;
 
 public class MoneyTests
 {
     [Fact]
-    public void Create_WithValidAmount_RoundsToTwoDecimalPlaces()
+    public void Create_WithValidAmount_RoundsToTwoDecimalPlacesAwayFromZero()
     {
-        var money = Money.Create(1234.567m);
+        var money = Money.Create(1234.565m);
 
         Assert.Equal(1234.57m, money.Amount);
     }
@@ -37,6 +37,14 @@ public class MoneyTests
         var salary = Money.FromPositive(5000.125m);
 
         Assert.Equal(5000.13m, salary.Amount);
+    }
+
+    [Fact]
+    public void Sum_WithMultipleMoneyValues_ReturnsTotalMoney()
+    {
+        var total = Money.Sum([Money.Create(200m), Money.Create(500.25m)]);
+
+        Assert.Equal(Money.Create(700.25m), total);
     }
 
     [Fact]

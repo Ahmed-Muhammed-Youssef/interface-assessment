@@ -2,6 +2,7 @@ using Payroll.Domain.Employees;
 using Payroll.Domain.Employees.Enums;
 using Payroll.Domain.Employees.ValueObjects;
 using Payroll.SharedKernel.Exceptions;
+using Payroll.SharedKernel.ValueObjects;
 
 namespace Payroll.Domain.UnitTests.Employees;
 

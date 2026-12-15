@@ -4,6 +4,7 @@ using Payroll.Application.Employees.DeleteEmployee;
 using Payroll.Application.Employees.GetEmployeeById;
 using Payroll.Application.Employees.ListEmployees;
 using Payroll.Application.Employees.UpdateEmployee;
+using Payroll.Application.Payslips.GeneratePayslip;
 
 namespace Payroll.Application;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<ListEmployeesHandler>();
         services.AddScoped<UpdateEmployeeHandler>();
         services.AddScoped<DeleteEmployeeHandler>();
+        services.AddScoped<GeneratePayslipHandler>();
 
         return services;
     }

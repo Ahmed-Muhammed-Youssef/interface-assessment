@@ -12,6 +12,8 @@ public class PayrollDbContext(DbContextOptions<PayrollDbContext> options) : DbCo
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<JobTitle> JobTitles => Set<JobTitle>();
+    public DbSet<Allowance> EmployeeAllowances => Set<Allowance>();
+    public DbSet<Deduction> EmployeeDeductions => Set<Deduction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

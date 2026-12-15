@@ -14,6 +14,9 @@ internal sealed class EmployeeRepository(PayrollDbContext dbContext) : IEmployee
         return await dbContext.Employees
             .Include(e => e.Department)
             .Include(e => e.JobTitle)
+            .Include(e => e.Allowances)
+            .Include(e => e.Deductions)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
     }
 
@@ -22,6 +25,9 @@ internal sealed class EmployeeRepository(PayrollDbContext dbContext) : IEmployee
         return await dbContext.Employees
             .Include(e => e.Department)
             .Include(e => e.JobTitle)
+            .Include(e => e.Allowances)
+            .Include(e => e.Deductions)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(e => e.Email.Value == email.Value, cancellationToken);
     }
 
@@ -42,6 +48,9 @@ internal sealed class EmployeeRepository(PayrollDbContext dbContext) : IEmployee
             .AsNoTracking()
             .Include(e => e.Department)
             .Include(e => e.JobTitle)
+            .Include(e => e.Allowances)
+            .Include(e => e.Deductions)
+            .AsSplitQuery()
             .OrderByDescending(e => e.CreatedAtUtc)
             .ThenBy(e => e.FullName)
             .ToListAsync(cancellationToken);
@@ -59,6 +68,9 @@ internal sealed class EmployeeRepository(PayrollDbContext dbContext) : IEmployee
             .AsNoTracking()
             .Include(e => e.Department)
             .Include(e => e.JobTitle)
+            .Include(e => e.Allowances)
+            .Include(e => e.Deductions)
+            .AsSplitQuery()
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -101,6 +113,9 @@ internal sealed class EmployeeRepository(PayrollDbContext dbContext) : IEmployee
 
     public void Update(Employee employee)
     {
-        dbContext.Employees.Update(employee);
+        if (dbContext.Entry(employee).State == EntityState.Detached)
+        {
+            dbContext.Employees.Update(employee);
+        }
     }
 }

@@ -4,11 +4,14 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Payroll.Api;
 using Payroll.Api.Employees;
 using Payroll.Api.Endpoints;
+using Payroll.Api.Payslips;
 using Payroll.Application;
 using Payroll.Infrastructure;
 using Payroll.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddJsonFile("payroll-rules.json", optional: false, reloadOnChange: true);
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -61,6 +64,7 @@ api.MapHealthChecks("/health/db", new HealthCheckOptions
 });
 
 api.MapEmployeeEndpoints();
+api.MapPayslipEndpoints();
 
 app.Run();
 

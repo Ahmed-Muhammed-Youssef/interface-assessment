@@ -10,4 +10,6 @@ public sealed record CreateEmployeeCommand(
     DateOnly HireDate,
     decimal BaseMonthlySalary,
     EmployeeStatus Status = EmployeeStatus.Active,
-    string? ClientTimeZoneId = null);
+    string? ClientTimeZoneId = null,
+    IReadOnlyList<PayComponentDto>? Allowances = null,
+    IReadOnlyList<PayComponentDto>? Deductions = null);

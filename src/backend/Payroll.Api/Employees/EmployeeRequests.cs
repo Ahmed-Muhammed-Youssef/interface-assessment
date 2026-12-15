@@ -1,3 +1,4 @@
+using Payroll.Application.Employees;
 using Payroll.Domain.Employees.Enums;
 
 namespace Payroll.Api.Employees;
@@ -9,7 +10,9 @@ public sealed record CreateEmployeeRequest(
     string Department,
     DateOnly HireDate,
     decimal BaseMonthlySalary,
-    EmployeeStatus Status = EmployeeStatus.Active);
+    EmployeeStatus Status = EmployeeStatus.Active,
+    IReadOnlyList<PayComponentDto>? Allowances = null,
+    IReadOnlyList<PayComponentDto>? Deductions = null);
 
 public sealed record UpdateEmployeeRequest(
     string FullName,
@@ -18,4 +21,6 @@ public sealed record UpdateEmployeeRequest(
     string Department,
     DateOnly HireDate,
     decimal BaseMonthlySalary,
-    EmployeeStatus? Status = null);
+    EmployeeStatus? Status = null,
+    IReadOnlyList<PayComponentDto>? Allowances = null,
+    IReadOnlyList<PayComponentDto>? Deductions = null);

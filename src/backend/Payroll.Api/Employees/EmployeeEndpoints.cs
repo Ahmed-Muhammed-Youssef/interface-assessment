@@ -69,7 +69,9 @@ public static class EmployeeEndpoints
             request.HireDate,
             request.BaseMonthlySalary,
             request.Status,
-            clientTimeZone);
+            clientTimeZone,
+            request.Allowances,
+            request.Deductions);
 
         var result = await handler.HandleAsync(command, cancellationToken);
 
@@ -127,7 +129,9 @@ public static class EmployeeEndpoints
             request.HireDate,
             request.BaseMonthlySalary,
             request.Status,
-            clientTimeZone);
+            clientTimeZone,
+            request.Allowances,
+            request.Deductions);
 
         var result = await handler.HandleAsync(command, cancellationToken);
 

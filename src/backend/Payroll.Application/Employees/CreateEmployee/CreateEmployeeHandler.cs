@@ -5,6 +5,7 @@ using Payroll.Domain.Employees.Repositories;
 using Payroll.Domain.Employees.ValueObjects;
 using Payroll.SharedKernel.Exceptions;
 using Payroll.SharedKernel.Results;
+using Payroll.SharedKernel.ValueObjects;
 
 namespace Payroll.Application.Employees.CreateEmployee;
 
@@ -27,6 +28,14 @@ public sealed class CreateEmployeeHandler(
             var jobTitleCandidate = JobTitle.Create(command.JobTitle);
             var currentDate = ClientDateResolver.ResolveToday(command.ClientTimeZoneId, timeProvider);
 
+            var allowances = command.Allowances?
+                .Select(a => (a.Name, Money.FromPositive(a.Amount, "Allowance amount")))
+                .ToList();
+
+            var deductions = command.Deductions?
+                .Select(d => (d.Name, Money.FromPositive(d.Amount, "Deduction amount")))
+                .ToList();
+
             if (await employeeRepository.ExistsByEmailAsync(email, cancellationToken: cancellationToken))
             {
                 return EmployeeErrors.DuplicateEmail(email.Value);
@@ -48,7 +57,9 @@ public sealed class CreateEmployeeHandler(
                 command.HireDate,
                 salary,
                 command.Status,
-                currentDate);
+                currentDate,
+                allowances,
+                deductions);
 
             await employeeRepository.AddAsync(employee, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);

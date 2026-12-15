@@ -16,7 +16,7 @@ partial class PayrollDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214204417_InitialEmployeeSchema";
+    public override string LastMigrationId => "20261215090401_AddEmployeeAllowancesAndDeductions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -76,6 +76,68 @@ partial class PayrollDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("JobTitleId");
 
                 b.ToTable("Employees");
+            });
+
+        modelBuilder.Entity("Payroll.Domain.Employees.Entities.Allowance", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EmployeeId", "Name")
+                    .IsUnique();
+
+                b.ToTable("EmployeeAllowances");
+            });
+
+        modelBuilder.Entity("Payroll.Domain.Employees.Entities.Deduction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime?>("UpdatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EmployeeId", "Name")
+                    .IsUnique();
+
+                b.ToTable("EmployeeDeductions");
             });
 
         modelBuilder.Entity("Payroll.Domain.Employees.Entities.Department", b =>
@@ -169,6 +231,31 @@ partial class PayrollDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("JobTitle");
+            });
+
+        modelBuilder.Entity("Payroll.Domain.Employees.Entities.Allowance", b =>
+            {
+                b.HasOne("Payroll.Domain.Employees.Employee", null)
+                    .WithMany("Allowances")
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Payroll.Domain.Employees.Entities.Deduction", b =>
+            {
+                b.HasOne("Payroll.Domain.Employees.Employee", null)
+                    .WithMany("Deductions")
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Payroll.Domain.Employees.Employee", b =>
+            {
+                b.Navigation("Allowances");
+
+                b.Navigation("Deductions");
             });
 #pragma warning restore 612, 618
     }

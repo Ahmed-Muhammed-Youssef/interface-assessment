@@ -1,6 +1,6 @@
 using Payroll.SharedKernel.Exceptions;
 
-namespace Payroll.Domain.Employees.ValueObjects;
+namespace Payroll.SharedKernel.ValueObjects;
 
 public sealed record Money
 {
@@ -33,11 +33,31 @@ public sealed record Money
         return new Money(decimal.Round(amount, 2, MidpointRounding.AwayFromZero));
     }
 
-    public static Money operator +(Money left, Money right) => new(left.Amount + right.Amount);
+    public static Money Sum(IEnumerable<Money> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var total = 0m;
+        foreach (var value in values)
+        {
+            total += value.Amount;
+        }
+
+        return Create(total);
+    }
+
+    public static Money operator +(Money left, Money right) => Create(left.Amount + right.Amount);
 
     public static Money operator -(Money left, Money right) => Create(left.Amount - right.Amount);
 
     public static Money operator *(Money left, decimal multiplier) => Create(left.Amount * multiplier);
+
+    public static bool operator >(Money left, Money right) => left.Amount > right.Amount;
+
+    public static bool operator <(Money left, Money right) => left.Amount < right.Amount;
+
+    public static bool operator >=(Money left, Money right) => left.Amount >= right.Amount;
+
+    public static bool operator <=(Money left, Money right) => left.Amount <= right.Amount;
 
     public override string ToString() => Amount.ToString("F2");
 }

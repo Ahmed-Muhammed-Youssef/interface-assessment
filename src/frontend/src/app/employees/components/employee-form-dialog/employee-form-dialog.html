@@ -157,6 +157,124 @@
           </div>
         </div>
 
+        <section class="components-section" aria-label="Monthly allowances">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title">Monthly Allowances</h3>
+              <p class="section-hint">Fixed recurring additions (e.g. Transport, Housing).</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="isSaving()"
+              (click)="addAllowance()">
+              + Add Allowance
+            </button>
+          </div>
+
+          @if (allowanceGroups.length === 0) {
+            <p class="empty-items">No allowances configured.</p>
+          } @else {
+            <div class="component-rows" formArrayName="allowances">
+              @for (group of allowanceGroups; track $index; let idx = $index) {
+                <div class="component-row" [formGroupName]="idx">
+                  <div class="component-col">
+                    <input
+                      type="text"
+                      maxlength="100"
+                      class="form-control"
+                      [class.invalid]="isComponentFieldInvalid(group, 'name')"
+                      formControlName="name"
+                      placeholder="Allowance name (e.g. Housing)"
+                      aria-label="Allowance name" />
+                  </div>
+                  <div class="component-col amount-col">
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      class="form-control"
+                      [class.invalid]="isComponentFieldInvalid(group, 'amount')"
+                      formControlName="amount"
+                      placeholder="Amount"
+                      aria-label="Allowance amount" />
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost-danger btn-sm"
+                    [disabled]="isSaving()"
+                    (click)="removeAllowance(idx)">
+                    Remove
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (form.controls.allowances.hasError('duplicateName')) {
+            <span class="field-error">Allowance names must be unique per employee.</span>
+          }
+        </section>
+
+        <section class="components-section" aria-label="Other monthly deductions">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title">Other Monthly Deductions</h3>
+              <p class="section-hint">Fixed deductions subtracted after tax and social insurance.</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="isSaving()"
+              (click)="addDeduction()">
+              + Add Deduction
+            </button>
+          </div>
+
+          @if (deductionGroups.length === 0) {
+            <p class="empty-items">No other deductions configured.</p>
+          } @else {
+            <div class="component-rows" formArrayName="deductions">
+              @for (group of deductionGroups; track $index; let idx = $index) {
+                <div class="component-row" [formGroupName]="idx">
+                  <div class="component-col">
+                    <input
+                      type="text"
+                      maxlength="100"
+                      class="form-control"
+                      [class.invalid]="isComponentFieldInvalid(group, 'name')"
+                      formControlName="name"
+                      placeholder="Deduction name (e.g. Health Plan)"
+                      aria-label="Deduction name" />
+                  </div>
+                  <div class="component-col amount-col">
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      class="form-control"
+                      [class.invalid]="isComponentFieldInvalid(group, 'amount')"
+                      formControlName="amount"
+                      placeholder="Amount"
+                      aria-label="Deduction amount" />
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost-danger btn-sm"
+                    [disabled]="isSaving()"
+                    (click)="removeDeduction(idx)">
+                    Remove
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (form.controls.deductions.hasError('duplicateName')) {
+            <span class="field-error">Deduction names must be unique per employee.</span>
+          }
+        </section>
+
         <footer class="modal-actions">
           <button
             type="button"

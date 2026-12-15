@@ -2,6 +2,11 @@ export type EmployeeStatus = 'Active' | 'Inactive';
 
 export const EMPLOYEE_STATUSES: readonly EmployeeStatus[] = ['Active', 'Inactive'] as const;
 
+export interface PayComponentItem {
+  readonly name: string;
+  readonly amount: number;
+}
+
 export interface Employee {
   readonly id: string;
   readonly fullName: string;
@@ -11,6 +16,8 @@ export interface Employee {
   readonly hireDate: string;
   readonly baseMonthlySalary: number;
   readonly status: EmployeeStatus;
+  readonly allowances: readonly PayComponentItem[];
+  readonly deductions: readonly PayComponentItem[];
   readonly createdAtUtc: string;
   readonly updatedAtUtc: string | null;
 }
@@ -31,6 +38,8 @@ export interface CreateEmployeePayload {
   readonly hireDate: string;
   readonly baseMonthlySalary: number;
   readonly status: EmployeeStatus;
+  readonly allowances: readonly PayComponentItem[];
+  readonly deductions: readonly PayComponentItem[];
 }
 
 export interface UpdateEmployeePayload {
@@ -41,6 +50,8 @@ export interface UpdateEmployeePayload {
   readonly hireDate: string;
   readonly baseMonthlySalary: number;
   readonly status: EmployeeStatus;
+  readonly allowances: readonly PayComponentItem[];
+  readonly deductions: readonly PayComponentItem[];
 }
 
 export interface EmployeeListFilters {

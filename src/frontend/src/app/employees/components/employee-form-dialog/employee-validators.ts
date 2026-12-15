@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, FormArray, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -32,7 +32,9 @@ export const strictEmailValidator: ValidatorFn = (
   return EMAIL_PATTERN.test(raw.trim()) ? null : { email: true };
 };
 
-export function notFutureDateValidator(referenceTodayProvider: () => string = todayIsoDate): ValidatorFn {
+export function notFutureDateValidator(
+  referenceTodayProvider: () => string = todayIsoDate,
+): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const raw: unknown = control.value;
     if (typeof raw !== 'string' || raw.trim().length === 0) {
@@ -51,6 +53,40 @@ export const greaterThanZeroValidator: ValidatorFn = (
 
   if (Number.isNaN(numericValue) || numericValue <= 0) {
     return { greaterThanZero: true };
+  }
+
+  return null;
+};
+
+export const uniqueComponentNamesValidator: ValidatorFn = (
+  control: AbstractControl,
+): ValidationErrors | null => {
+  if (!(control instanceof FormArray)) {
+    return null;
+  }
+
+  const seen = new Set<string>();
+  for (const child of control.controls) {
+    if (!(child instanceof FormGroup)) {
+      continue;
+    }
+
+    const nameControl = child.controls['name'];
+    const rawName: unknown = nameControl?.value;
+    if (typeof rawName !== 'string') {
+      continue;
+    }
+
+    const normalized = rawName.trim().toLowerCase();
+    if (normalized.length === 0) {
+      continue;
+    }
+
+    if (seen.has(normalized)) {
+      return { duplicateName: true };
+    }
+
+    seen.add(normalized);
   }
 
   return null;

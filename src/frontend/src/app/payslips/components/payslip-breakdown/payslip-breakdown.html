@@ -1,0 +1,159 @@
+@let slip = payslip();
+
+<div class="payslip-sheet">
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="summary-label">Gross Salary</span>
+      <span class="summary-value">
+        {{ slip.grossSalary | currency: 'USD' : 'symbol' : '1.2-2' }}
+      </span>
+      <span class="summary-meta">Base + {{ slip.allowances.length }} allowance(s)</span>
+    </div>
+
+    <div class="summary-card">
+      <span class="summary-label">Total Deductions</span>
+      <span class="summary-value deduction-text">
+        -{{ totalDeductions() | currency: 'USD' : 'symbol' : '1.2-2' }}
+      </span>
+      <span class="summary-meta">Tax + Social Insurance + Other</span>
+    </div>
+
+    <div class="summary-card net-card">
+      <span class="summary-label">Net Take-Home Pay</span>
+      <span class="summary-value net-value">
+        {{ slip.netSalary | currency: 'USD' : 'symbol' : '1.2-2' }}
+      </span>
+      <span class="summary-meta">Period {{ slip.month }}</span>
+    </div>
+  </div>
+
+  <div class="details-grid">
+    <section class="detail-panel" aria-label="Earnings breakdown">
+      <h2 class="panel-title">Earnings</h2>
+      <dl class="line-list">
+        <div class="line-row">
+          <dt>Base Monthly Salary</dt>
+          <dd>{{ slip.baseMonthlySalary | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+        </div>
+
+        @if (slip.allowances.length === 0) {
+          <div class="line-row muted-row">
+            <dt>Allowances</dt>
+            <dd>{{ 0 | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+        } @else {
+          @for (item of slip.allowances; track item.name) {
+            <div class="line-row">
+              <dt>Allowance — {{ item.name }}</dt>
+              <dd>{{ item.amount | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+          }
+        }
+
+        <div class="line-row total-row">
+          <dt>Gross Pay</dt>
+          <dd>{{ slip.grossSalary | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="detail-panel" aria-label="Deductions breakdown">
+      <h2 class="panel-title">Deductions</h2>
+      <dl class="line-list">
+        <div class="line-row">
+          <dt>Progressive Income Tax</dt>
+          <dd class="deduction-text">
+            -{{ slip.incomeTax | currency: 'USD' : 'symbol' : '1.2-2' }}
+          </dd>
+        </div>
+
+        <div class="line-row">
+          <dt>
+            Social Insurance ({{ slip.socialInsuranceRate | percent: '1.0-2' }} of base)
+            @if (isInsuranceCapApplied()) {
+              <span class="cap-pill">
+                Capped at {{ slip.socialInsuranceCap | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </span>
+            }
+          </dt>
+          <dd class="deduction-text">
+            -{{ slip.socialInsurance | currency: 'USD' : 'symbol' : '1.2-2' }}
+          </dd>
+        </div>
+
+        @if (slip.otherDeductions.length === 0) {
+          <div class="line-row muted-row">
+            <dt>Other Deductions</dt>
+            <dd>{{ 0 | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+        } @else {
+          @for (item of slip.otherDeductions; track item.name) {
+            <div class="line-row">
+              <dt>Deduction — {{ item.name }}</dt>
+              <dd class="deduction-text">
+                -{{ item.amount | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </dd>
+            </div>
+          }
+        }
+
+        <div class="line-row total-row">
+          <dt>Total Deductions</dt>
+          <dd class="deduction-text">
+            -{{ totalDeductions() | currency: 'USD' : 'symbol' : '1.2-2' }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="detail-panel" aria-label="Progressive income tax brackets">
+    <h2 class="panel-title">Progressive Income Tax Breakdown</h2>
+    <div class="table-scroll">
+      <table class="brackets-table">
+        <thead>
+          <tr>
+            <th scope="col">Bracket Range</th>
+            <th scope="col" class="numeric-col">Rate</th>
+            <th scope="col" class="numeric-col">Taxable Slice</th>
+            <th scope="col" class="numeric-col">Tax Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (slice of slip.taxBreakdown; track slice.lowerBound) {
+            <tr>
+              <td>
+                @if (slice.upperBound !== null) {
+                  {{ slice.lowerBound | currency: 'USD' : 'symbol' : '1.2-2' }} –
+                  {{ slice.upperBound | currency: 'USD' : 'symbol' : '1.2-2' }}
+                } @else {
+                  Above {{ slice.lowerBound | currency: 'USD' : 'symbol' : '1.2-2' }}
+                }
+              </td>
+              <td class="numeric-col">{{ slice.rate | percent: '1.0-2' }}</td>
+              <td class="numeric-col">
+                {{ slice.taxableAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </td>
+              <td class="numeric-col">
+                {{ slice.taxAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">Total Progressive Income Tax</th>
+            <td class="numeric-col total-cell">
+              {{ slip.incomeTax | currency: 'USD' : 'symbol' : '1.2-2' }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <footer class="payslip-footer">
+    <span>Payslip ID: <code>{{ slip.id }}</code></span>
+    <span>Calculated at {{ slip.generatedAtUtc | date: 'medium' }}</span>
+  </footer>
+</div>

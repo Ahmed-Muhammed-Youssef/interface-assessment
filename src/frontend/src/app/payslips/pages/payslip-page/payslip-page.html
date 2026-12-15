@@ -1,0 +1,65 @@
+<section class="payslip-page">
+  <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+    <a class="back-link" routerLink="/employees">&larr; Back to Employees</a>
+  </nav>
+
+  <header class="payslip-header-card">
+    <div class="employee-banner">
+      @if (store.employee(); as emp) {
+        <div class="title-row">
+          <h1 class="page-title">{{ emp.fullName }} — Monthly Payslip</h1>
+          <span
+            class="status-badge"
+            [class.status-active]="emp.status === 'Active'"
+            [class.status-inactive]="emp.status === 'Inactive'">
+            {{ emp.status }}
+          </span>
+        </div>
+        <p class="employee-meta">
+          {{ emp.jobTitle }} &bull; {{ emp.department }} &bull; {{ emp.email }} &bull; Hired
+          {{ emp.hireDate | date: 'mediumDate' }}
+        </p>
+      } @else {
+        <h1 class="page-title">Monthly Payslip</h1>
+        <p class="employee-meta">Select a pay period month to calculate earnings and deductions.</p>
+      }
+    </div>
+
+    <div class="period-controls">
+      <div class="month-field">
+        <label for="payslip-month-picker">Pay Period (YYYY-MM)</label>
+        <input
+          id="payslip-month-picker"
+          type="month"
+          class="form-control"
+          [value]="monthInput()"
+          [disabled]="store.isLoading()"
+          (change)="onMonthChange($event)" />
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="store.isLoading() || monthInput().length === 0"
+        (click)="onRecalculate()">
+        {{ store.isLoading() ? 'Calculating...' : 'Calculate' }}
+      </button>
+    </div>
+  </header>
+
+  @if (store.error(); as err) {
+    <div class="alert-error payslip-error-banner" role="alert">
+      <div>
+        <strong>Unable to generate payslip:</strong> {{ err }}
+      </div>
+    </div>
+  }
+
+  @if (store.isLoading()) {
+    <div class="loading-box" role="status" aria-live="polite">
+      <p>Calculating payslip for {{ monthInput() }}...</p>
+    </div>
+  } @else if (store.payslip(); as slip) {
+    <app-payslip-breakdown [payslip]="slip" />
+  }
+</section>

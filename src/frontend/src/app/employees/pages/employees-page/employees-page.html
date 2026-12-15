@@ -33,6 +33,7 @@
     [isLoading]="store.isLoading()"
     [hasPreviousPage]="store.hasPreviousPage()"
     [hasNextPage]="store.hasNextPage()"
+    (viewPayslip)="openPayslip($event)"
     (editEmployee)="openEditDialog($event)"
     (deleteEmployee)="openDeleteDialog($event)"
     (pageChange)="onPageChange($event)" />

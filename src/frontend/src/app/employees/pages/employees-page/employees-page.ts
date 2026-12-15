@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { ConfirmDeleteDialog } from '../../components/confirm-delete-dialog/confirm-delete-dialog';
 import {
   EmployeeFilterCriteria,
@@ -20,6 +21,7 @@ import { EmployeesStore } from '../../services/employees.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeesPage implements OnInit {
+  private readonly router = inject(Router);
   protected readonly store = inject(EmployeesStore);
 
   protected readonly isFormOpen = signal<boolean>(false);
@@ -34,6 +36,10 @@ export class EmployeesPage implements OnInit {
     this.store.clearMutationError();
     this.editingEmployee.set(null);
     this.isFormOpen.set(true);
+  }
+
+  protected openPayslip(employee: Employee): void {
+    void this.router.navigate(['/employees', employee.id, 'payslip']);
   }
 
   protected openEditDialog(employee: Employee): void {

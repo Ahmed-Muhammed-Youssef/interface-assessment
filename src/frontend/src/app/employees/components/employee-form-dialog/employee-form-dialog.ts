@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import {
+  FormArray,
   FormControl,
   FormGroup,
   NonNullableFormBuilder,
@@ -19,6 +20,7 @@ import {
   EMPLOYEE_STATUSES,
   Employee,
   EmployeeStatus,
+  PayComponentItem,
   UpdateEmployeePayload,
 } from '../../models/employee.models';
 import {
@@ -27,7 +29,13 @@ import {
   requiredTrimmedValidator,
   strictEmailValidator,
   todayIsoDate,
+  uniqueComponentNamesValidator,
 } from './employee-validators';
+
+interface PayComponentFormControls {
+  readonly name: FormControl<string>;
+  readonly amount: FormControl<number>;
+}
 
 interface EmployeeFormControls {
   readonly fullName: FormControl<string>;
@@ -37,6 +45,8 @@ interface EmployeeFormControls {
   readonly hireDate: FormControl<string>;
   readonly baseMonthlySalary: FormControl<number>;
   readonly status: FormControl<EmployeeStatus>;
+  readonly allowances: FormArray<FormGroup<PayComponentFormControls>>;
+  readonly deductions: FormArray<FormGroup<PayComponentFormControls>>;
 }
 
 export type EmployeeFormSubmitEvent =
@@ -76,6 +86,14 @@ export class EmployeeFormDialog {
     hireDate: [todayIsoDate(), [requiredTrimmedValidator, notFutureDateValidator()]],
     baseMonthlySalary: [0, [Validators.required, greaterThanZeroValidator]],
     status: ['Active' as EmployeeStatus, [Validators.required]],
+    allowances: this.fb.array<FormGroup<PayComponentFormControls>>(
+      [],
+      [uniqueComponentNamesValidator],
+    ),
+    deductions: this.fb.array<FormGroup<PayComponentFormControls>>(
+      [],
+      [uniqueComponentNamesValidator],
+    ),
   });
 
   constructor() {
@@ -87,8 +105,19 @@ export class EmployeeFormDialog {
         return;
       }
 
+      this.form.controls.allowances.clear();
+      this.form.controls.deductions.clear();
+
       if (target !== null) {
-        this.form.reset({
+        for (const item of target.allowances) {
+          this.form.controls.allowances.push(this.createComponentGroup(item));
+        }
+
+        for (const item of target.deductions) {
+          this.form.controls.deductions.push(this.createComponentGroup(item));
+        }
+
+        this.form.patchValue({
           fullName: target.fullName,
           email: target.email,
           jobTitle: target.jobTitle,
@@ -97,6 +126,8 @@ export class EmployeeFormDialog {
           baseMonthlySalary: target.baseMonthlySalary,
           status: target.status,
         });
+        this.form.markAsPristine();
+        this.form.markAsUntouched();
       } else {
         this.form.reset({
           fullName: '',
@@ -111,8 +142,42 @@ export class EmployeeFormDialog {
     });
   }
 
-  protected isControlInvalid(controlName: keyof EmployeeFormControls): boolean {
+  protected get allowanceGroups(): readonly FormGroup<PayComponentFormControls>[] {
+    return this.form.controls.allowances.controls;
+  }
+
+  protected get deductionGroups(): readonly FormGroup<PayComponentFormControls>[] {
+    return this.form.controls.deductions.controls;
+  }
+
+  protected addAllowance(): void {
+    this.form.controls.allowances.push(this.createComponentGroup());
+  }
+
+  protected removeAllowance(index: number): void {
+    this.form.controls.allowances.removeAt(index);
+  }
+
+  protected addDeduction(): void {
+    this.form.controls.deductions.push(this.createComponentGroup());
+  }
+
+  protected removeDeduction(index: number): void {
+    this.form.controls.deductions.removeAt(index);
+  }
+
+  protected isControlInvalid(
+    controlName: Exclude<keyof EmployeeFormControls, 'allowances' | 'deductions'>,
+  ): boolean {
     const control = this.form.controls[controlName];
+    return control.invalid && (control.dirty || control.touched);
+  }
+
+  protected isComponentFieldInvalid(
+    group: FormGroup<PayComponentFormControls>,
+    field: keyof PayComponentFormControls,
+  ): boolean {
+    const control = group.controls[field];
     return control.invalid && (control.dirty || control.touched);
   }
 
@@ -143,6 +208,18 @@ export class EmployeeFormDialog {
       hireDate: raw.hireDate,
       baseMonthlySalary: Number(raw.baseMonthlySalary),
       status: raw.status,
+      allowances: raw.allowances.map(
+        (item): PayComponentItem => ({
+          name: item.name.trim(),
+          amount: Number(item.amount),
+        }),
+      ),
+      deductions: raw.deductions.map(
+        (item): PayComponentItem => ({
+          name: item.name.trim(),
+          amount: Number(item.amount),
+        }),
+      ),
     };
 
     const existing = this.employee();
@@ -158,6 +235,19 @@ export class EmployeeFormDialog {
     this.saveEmployee.emit({
       mode: 'create',
       payload: normalizedPayload,
+    });
+  }
+
+  private createComponentGroup(initial?: PayComponentItem): FormGroup<PayComponentFormControls> {
+    return this.fb.group({
+      name: [
+        initial?.name ?? '',
+        [requiredTrimmedValidator, Validators.maxLength(100)],
+      ],
+      amount: [
+        initial?.amount ?? 0,
+        [Validators.required, greaterThanZeroValidator],
+      ],
     });
   }
 }

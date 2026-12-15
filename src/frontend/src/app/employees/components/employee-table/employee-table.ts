@@ -18,9 +18,14 @@ export class EmployeeTable {
   readonly hasPreviousPage = input<boolean>(false);
   readonly hasNextPage = input<boolean>(false);
 
+  readonly viewPayslip = output<Employee>();
   readonly editEmployee = output<Employee>();
   readonly deleteEmployee = output<Employee>();
   readonly pageChange = output<number>();
+
+  protected onViewPayslip(employee: Employee): void {
+    this.viewPayslip.emit(employee);
+  }
 
   protected onEdit(employee: Employee): void {
     this.editEmployee.emit(employee);

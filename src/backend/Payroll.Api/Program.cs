@@ -39,6 +39,11 @@ if (app.Environment.IsDevelopment())
     if (dbContext.Database.IsRelational())
     {
         await dbContext.Database.MigrateAsync();
+
+        if (app.Configuration.GetValue<bool>("SeedData:Enabled"))
+        {
+            await DevelopmentDataSeeder.SeedAsync(dbContext);
+        }
     }
 
     app.MapOpenApi();
